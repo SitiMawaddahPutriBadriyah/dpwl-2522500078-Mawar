@@ -14,4 +14,4 @@ public function info(string $topik = 'mvc'): void
 {
 $this->view('home/info', ['topik' => $topik]);
 }
-} 
+}

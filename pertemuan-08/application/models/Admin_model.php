@@ -1,7 +1,8 @@
 <?php
+// DIPERBARUI di P4
 class Admin_model
 {
-private mysqli $db;
+    private mysqli $db;
 public function __construct()
 {
 global $db;
@@ -98,5 +99,5 @@ $stmt->execute();
 $affectedRows = $stmt->affected_rows;
 $stmt->close();
 return $affectedRows > 0;
-    }
+}
 }

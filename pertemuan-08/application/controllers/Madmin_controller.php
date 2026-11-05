@@ -146,6 +146,7 @@ set_flash_message('danger', 'Data admin tidak ditemukan.');
 header('Location: ' . site_url('admin/madmin'));
 exit;
 }
+//Controller meminta Model menjalankan DELETE.
 if (!$this->model->delete($username)) {
 set_flash_message('danger', 'Data admin gagal dihapus.');
 header('Location: ' . site_url('admin/madmin'));
@@ -197,5 +198,6 @@ if (!in_array($statusAkun, ['aktif', 'nonaktif'], true)) {
 return 'Status akun tidak valid.';
 }
 return null;
-    }
 }
+}
+

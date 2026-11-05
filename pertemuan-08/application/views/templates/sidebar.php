@@ -5,9 +5,9 @@
 <!-- Sidebar user panel (optional) -->
 <div class="user-panel">
 <div class="pull-left image">
-<img src="<?= $adminlte_url . 'dist/img/avatar2.png' ?>" class="img-circle" alt="User
+<img src="<?= $adminlte_url . 'dist/img/avatar.png' ?>" class="img-circle"
 
-Image">
+alt="User Image">
 </div>
 <div class="pull-left info">
 <p>
@@ -28,15 +28,15 @@ ENT_QUOTES,
 <div class="input-group">
 <input type="text" name="q" class="form-control" placeholder="Search...">
 <span class="input-group-btn">
+<button type="submit" name="search" id="search-btn" class="btn btn-flat"><i class="fa
 
-<button type="submit" name="search" id="search-btn" class="btn btn-flat"><i class="fa fa-
-search"></i>
-
+fa-search"></i>
 </button>
 </span>
 </div>
 </form>
 <!-- /.search form -->
+
 <!-- Sidebar Menu -->
 <ul class="sidebar-menu" data-widget="tree">
 <li class="header">MENU ADMIN</li>
@@ -50,17 +50,18 @@ search"></i>
 <i class="fa fa-users"></i> <span>Manajemen Admin</span>
 </a>
 </li>
+<!-- ditambahkan pada P5-->
 <li>
 <a href="<?= htmlspecialchars(site_url('admin/mobil'), ENT_QUOTES, 'UTF-8') ?>">
 <i class="fa fa-car"></i> <span>Manajemen Kendaraan</span>
 </a>
 </li>
+<!--/ ditambahkan pada P5-->
 <li>
-  <a href="<?= htmlspecialchars(site_url('admin/penyewa'), ENT_QUOTES, 'UTF-8') ?>">
-    <i class="fa fa-user"></i> <span>Manajemen Penyewa</span>
-  </a>
+<a href="<?= htmlspecialchars(site_url('admin/penyewa'), ENT_QUOTES, 'UTF-8') ?>">
+<i class="fa fa-user"></i> <span>Manajemen Penyewa</span>
+</a>
 </li>
-
 </ul>
 <!-- /.sidebar-menu -->
 </section>
