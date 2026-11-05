@@ -5,7 +5,7 @@
 <!-- Sidebar user panel (optional) -->
 <div class="user-panel">
 <div class="pull-left image">
-<img src="<?= $adminlte_url . 'dist/img/avatar.png' ?>" class="img-circle"
+<img src="<?= $adminlte_url . 'dist/img/avatar2.png' ?>" class="img-circle"
 
 alt="User Image">
 </div>
