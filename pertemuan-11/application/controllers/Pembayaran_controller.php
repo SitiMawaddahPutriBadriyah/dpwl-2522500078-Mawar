@@ -1,6 +1,5 @@
 <?php
-// Controller sisi penyewa: melihat info pembayaran DP dan mengunggah bukti.
-// Hak akses: hanya penyewa yang login, dan hanya pembayaran miliknya sendiri.
+// Controller sisi penyewa & pelunasan admin
 class Pembayaran_controller extends Controller
 {
     private Pembayaran_model $model;
@@ -14,6 +13,10 @@ class Pembayaran_controller extends Controller
         require_once APPPATH . 'helpers/bukti_helper.php';
         $this->model = new Pembayaran_model();
     }
+
+    /* ==================================================================
+     * SISI PENYEWA
+     * ================================================================== */
 
     /* GET pembayaran : daftar pembayaran DP milik penyewa */
     public function index(): void
@@ -134,7 +137,177 @@ class Pembayaran_controller extends Controller
         kirim_bukti_bayar($pembayaran['ft_byr']);
     }
 
-    /* ----- Pendukung ----- */
+    /* ==================================================================
+     * SISI ADMIN (P10: Pelunasan & Dokumen Transaksi)
+     * ================================================================== */
+
+    /**
+     * P10: Menampilkan daftar transaksi yang masih memiliki kewajiban pelunasan.
+     */
+    public function pelunasanIndex(): void
+    {
+        $username = $this->wajibLoginAdmin();
+        $this->wajibMetode(['GET']);
+
+        try {
+            $daftarPelunasan = $this->model->getDaftarPelunasan();
+            $flash = $_SESSION['flash_pembayaran'] ?? get_flash_message();
+            unset($_SESSION['flash_pembayaran']);
+
+            $this->view('admin/pelunasan', [
+                'username' => $username,
+                'daftarPelunasan' => $daftarPelunasan,
+                'flash' => $flash
+            ]);
+        } catch (Throwable $e) {
+            error_log('Daftar pelunasan gagal ditampilkan: ' . $e->getMessage());
+            http_response_code(500);
+            exit('Daftar transaksi pelunasan belum dapat ditampilkan. Silakan coba kembali.');
+        }
+    }
+
+    /**
+     * P10: Menampilkan detail transaksi, riwayat pembayaran, dan sisa kewajiban.
+     */
+    public function pelunasanDetail(string $kodeSewa = ''): void
+    {
+        $username = $this->wajibLoginAdmin();
+        $this->wajibMetode(['GET']);
+
+        $kodeSewa = $this->kodeDariUrl($kodeSewa);
+        if ($kodeSewa === '') {
+            http_response_code(400);
+            exit('Kode transaksi sewa wajib tersedia.');
+        }
+
+        try {
+            $detailPelunasan = $this->model->getDetailPelunasan($kodeSewa);
+            if ($detailPelunasan === null) {
+                http_response_code(404);
+                exit('Transaksi sewa tidak ditemukan.');
+            }
+            $flash = $_SESSION['flash_pembayaran'] ?? get_flash_message();
+            unset($_SESSION['flash_pembayaran']);
+
+            $this->view('admin/pelunasan_detail', [
+                'username' => $username,
+                'detailPelunasan' => $detailPelunasan,
+                'flash' => $flash
+            ]);
+        } catch (Throwable $e) {
+            error_log('Detail pelunasan gagal ditampilkan: ' . $e->getMessage());
+            http_response_code(500);
+            exit('Detail transaksi pelunasan belum dapat ditampilkan. Silakan coba kembali.');
+        }
+    }
+
+    /**
+     * P10: Mencatat pelunasan yang diterima langsung oleh admin.
+     */
+    public function prosesPelunasan(string $kodeSewa = ''): void
+    {
+        $this->wajibLoginAdmin();
+        $this->wajibMetode(['POST']);
+
+        $kodeSewa = $this->kodeDariUrl($kodeSewa);
+        $metodeBayar = trim((string) ($_POST['mtode_byr'] ?? ''));
+
+        if ($kodeSewa === '') {
+            http_response_code(400);
+            exit('Kode transaksi sewa wajib tersedia.');
+        }
+
+        $urlKembali = 'admin/pembayaran/pelunasan/' . $this->kodeKeUrl($kodeSewa);
+
+        if (!in_array($metodeBayar, ['tunai', 'transfer'], true)) {
+            $this->redirectDenganPesan(
+                $urlKembali,
+                'error',
+                'Metode pembayaran harus tunai atau transfer.'
+            );
+        }
+
+        $namaFileBukti = null;
+        if ($metodeBayar === 'transfer') {
+            $hasilUpload = simpan_bukti_bayar('ft_byr');
+            if (!$hasilUpload['success']) {
+                $this->redirectDenganPesan(
+                    $urlKembali,
+                    'error',
+                    (string) $hasilUpload['error']
+                );
+            }
+            $namaFileBukti = (string) $hasilUpload['filename'];
+        }
+
+        try {
+            $kodeBayar = $this->model->simpanPelunasan(
+                $kodeSewa,
+                $metodeBayar,
+                $namaFileBukti
+            );
+            $this->redirectDenganPesan(
+                $urlKembali,
+                'success',
+                'Pelunasan berhasil dicatat dengan kode pembayaran ' . $kodeBayar
+                . '. Status pembayaran: valid; status transaksi: lunas.'
+            );
+        } catch (InvalidArgumentException $e) {
+            if ($namaFileBukti !== null) {
+                hapus_bukti_bayar($namaFileBukti);
+            }
+            $this->redirectDenganPesan(
+                $urlKembali,
+                'error',
+                $e->getMessage()
+            );
+        } catch (Throwable $e) {
+            error_log('Proses pelunasan gagal: ' . $e->getMessage());
+            if ($namaFileBukti !== null) {
+                hapus_bukti_bayar($namaFileBukti);
+            }
+            $this->redirectDenganPesan(
+                $urlKembali,
+                'error',
+                'Pelunasan belum berhasil dicatat. Pastikan transaksi masih memiliki '
+                . 'sisa kewajiban dan belum pernah dilunasi.'
+            );
+        }
+    }
+
+    /**
+     * P10: Menampilkan dokumen transaksi yang siap dicetak.
+     */
+    public function dokumenTransaksi(string $kodeSewa = ''): void
+    {
+        $this->wajibLoginAdmin();
+        $this->wajibMetode(['GET']);
+
+        $kodeSewa = $this->kodeDariUrl($kodeSewa);
+        if ($kodeSewa === '') {
+            http_response_code(400);
+            exit('Kode transaksi sewa wajib tersedia.');
+        }
+
+        try {
+            $detailPelunasan = $this->model->getDetailPelunasan($kodeSewa);
+            if ($detailPelunasan === null) {
+                http_response_code(404);
+                exit('Data transaksi tidak ditemukan.');
+            }
+            $this->view('admin/dokumen_transaksi', [
+                'detailPelunasan' => $detailPelunasan
+            ]);
+        } catch (Throwable $e) {
+            error_log('Dokumen transaksi gagal ditampilkan: ' . $e->getMessage());
+            http_response_code(500);
+            exit('Dokumen transaksi belum dapat ditampilkan. Silakan coba kembali.');
+        }
+    }
+
+    /* ==================================================================
+     * PENDUKUNG
+     * ================================================================== */
 
     private function wajibLoginPenyewa(): string
     {
@@ -145,6 +318,27 @@ class Pembayaran_controller extends Controller
             exit;
         }
         return $userPlg;
+    }
+
+    private function wajibLoginAdmin(): string
+    {
+        $username = trim((string) ($_SESSION['admin_username'] ?? ''));
+        if ($username === '') {
+            header('Location: ' . site_url('auth/login-admin'));
+            exit;
+        }
+        return $username;
+    }
+
+    private function redirectDenganPesan(string $path, string $tipe, string $pesan): void
+    {
+        $_SESSION['flash_pembayaran'] = [
+            'type' => $tipe === 'error' ? 'danger' : $tipe,
+            'message' => $pesan,
+        ];
+        set_flash_message($tipe === 'error' ? 'danger' : $tipe, $pesan);
+        header('Location: ' . site_url($path));
+        exit;
     }
 
     private function jumlahKeranjang(string $userPlg): int

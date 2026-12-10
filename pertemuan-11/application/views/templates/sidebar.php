@@ -5,7 +5,7 @@
 <!-- Sidebar user panel (optional) -->
 <div class="user-panel">
 <div class="pull-left image">
-<img src="<?= $adminlte_url . 'dist/img/avatar2.png' ?>" class="img-circle"
+<img src="<?= $adminlte_url . 'dist/img/avatar.png' ?>" class="img-circle"
 
 alt="User Image">
 </div>
@@ -67,6 +67,16 @@ fa-search"></i>
 <li class="<?= $menuAktif === 'verifikasi' ? 'active' : '' ?>">
 <a href="<?= htmlspecialchars(site_url('admin/verifikasi'), ENT_QUOTES, 'UTF-8') ?>">
 <i class="fa fa-check-square-o"></i> <span>Verifikasi Pembayaran</span>
+</a>
+</li>
+<li>
+<a href="<?= htmlspecialchars(site_url('admin/pembayaran/pelunasan'), ENT_QUOTES, 'UTF-8') ?>">
+<i class="fa fa-credit-card"></i> <span>Pelunasan Transaksi</span>
+</a>
+</li>
+<li>
+<a href="<?= htmlspecialchars(site_url('admin/serah-terima'), ENT_QUOTES, 'UTF-8') ?>">
+<i class="fa fa-key"></i> <span>Serah Terima</span>
 </a>
 </li>
 <!--/ ditambahkan pada P5-->

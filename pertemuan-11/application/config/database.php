@@ -3,7 +3,7 @@ $db = new mysqli(
 'localhost',
 'root',
 '',
-'db_dpwl_Mawar',
+'db_dpwl_mawar',
 3306
 );
 if ($db->connect_errno) {
