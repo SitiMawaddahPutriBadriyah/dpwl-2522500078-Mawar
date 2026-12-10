@@ -21,7 +21,6 @@ ENT_QUOTES,
 <link rel="stylesheet"
 href="<?= htmlspecialchars(
 $adminlte_url . 'bower_components/font-awesome/css/font-awesome.min.css',
-
 ENT_QUOTES,
 'UTF-8'
 ) ?>">
@@ -77,14 +76,14 @@ ENT_QUOTES,
 <?php endif; ?>
 
 <form method="post"
-action="<?= htmlspecialchars(
-site_url('auth/login'),
-ENT_QUOTES,
-'UTF-8'
+action="<?=htmlspecialchars(
+    site_url('auth/login'),
+    ENT_QUOTES,
+    'UTF-8'
 ) ?>">
 <div class="form-group has-feedback">
 <input type="text" name="username" class="form-control" placeholder="Username">
-<span class="glyphicon glyphicon-lock form-control-feedback"></span>
+<span class="glyphicon glyphicon-envelope form-control-feedback"></span>
 </div>
 <div class="form-group has-feedback">
 <input type="password" name="password" class="form-control" placeholder="Password">
@@ -101,7 +100,6 @@ ENT_QUOTES,
 <!-- /.col -->
 <div class="col-xs-4">
 <button type="submit" class="btn btn-primary btn-block btn-flat">Sign In</button>
-
 </div>
 <!-- /.col -->
 </div>
@@ -111,12 +109,10 @@ ENT_QUOTES,
 
 <a href="#" class="btn btn-block btn-social btn-facebook btn-flat"><i class="fa fa-
 facebook"></i> Sign in using
-
 Facebook</a>
 
 <a href="#" class="btn btn-block btn-social btn-google btn-flat"><i class="fa fa-google-
 plus"></i> Sign in using
-
 Google+</a>
 </div>
 <!-- /.social-auth-links -->
