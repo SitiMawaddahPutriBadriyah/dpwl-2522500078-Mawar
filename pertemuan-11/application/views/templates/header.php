@@ -186,7 +186,7 @@ aria-valuenow="20" aria-valuemin="0" aria-valuemax="100">
 <!-- Menu Toggle Button -->
 <a href="#" class="dropdown-toggle" data-toggle="dropdown">
 <!-- The user image in the navbar-->
-<img src="<?= base_url('dist/img/avatar.png') ?>" class="user-image" alt="User Image">
+<img src="<?= base_url('dist/img/avatar2.png') ?>" class="user-image" alt="User Image">
 <!-- hidden-xs hides the username on small devices so only the image appears. -->
 <span class="hidden-xs"><strong><?= htmlspecialchars(
 $username,
@@ -197,7 +197,7 @@ ENT_QUOTES,
 <ul class="dropdown-menu">
 <!-- The user image in the menu -->
 <li class="user-header">
-<img src="<?= base_url('dist/img/avatar.png') ?>" class="user-image" alt="User Image">
+<img src="<?= base_url('dist/img/avatar2.png') ?>" class="user-image" alt="User Image">
 <p>
 <strong><?= htmlspecialchars(
 $username,
